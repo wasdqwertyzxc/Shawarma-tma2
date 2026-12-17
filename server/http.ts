@@ -37,6 +37,6 @@ export async function readJson(req: Request): Promise<Record<string, unknown>> {
 export function idFromUrl(req: Request, message: string): number {
   const url = new URL(req.url);
   const id = Number(url.searchParams.get('id') ?? url.pathname.split('/').pop());
-  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, message);
+  if (!Number.isInteger(id) || id <= 0 || id > 2_147_483_647) throw new HttpError(400, message);
   return id;
 }
