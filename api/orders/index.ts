@@ -2,6 +2,7 @@ import { authenticate } from '../../server/auth.js';
 import { sql } from '../../server/db.js';
 import { handler, HttpError, readJson } from '../../server/http.js';
 import { getOrder, isStatus, listOrders } from '../../server/orders.js';
+import { checkText, MAX_INT, NAME_RE, TEXT_RE } from '../../server/text.js';
 
 export const GET = handler(async (req) => {
   const user = authenticate(req);
@@ -28,7 +29,7 @@ export const POST = handler(async (req) => {
   for (const it of items) {
     const itemId = (it as { itemId?: unknown })?.itemId;
     const qty = (it as { qty?: unknown })?.qty;
-    if (!Number.isInteger(itemId) || !Number.isInteger(qty) || (qty as number) < 1 || (qty as number) > 50) {
+    if (!Number.isInteger(itemId) || (itemId as number) < 1 || (itemId as number) > MAX_INT || !Number.isInteger(qty) || (qty as number) < 1 || (qty as number) > 50) {
       throw new HttpError(400, 'Неверная позиция в заказе (количество — от 1 до 50)');
     }
     ids.push(itemId as number);
@@ -39,15 +40,22 @@ export const POST = handler(async (req) => {
   if (deliveryType !== 'delivery' && deliveryType !== 'pickup') throw new HttpError(400, 'Выберите доставку или самовывоз');
   let address: string | null = null;
   if (deliveryType === 'delivery') {
-    address = typeof body.address === 'string' ? body.address.trim() : '';
+    address = checkText(typeof body.address === 'string' ? body.address : '', 'Адрес', NAME_RE, 200);
     if (address.length < 5) throw new HttpError(400, 'Укажите адрес доставки (не короче 5 символов)');
   }
 
-  const phone = (typeof body.phone === 'string' ? body.phone : '').replace(/[^\d+]/g, '');
-  if (!/^\+?\d{10,15}$/.test(phone)) throw new HttpError(400, 'Укажите телефон: от 10 до 15 цифр');
+  // телефон ПМР: +373 и 8 цифр (местный 0777 12345 → +37377712345)
+  const rawPhone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  // только цифры, пробелы, скобки, дефис и один + в начале
+  if (!/^\+?[\d\s()-]*$/.test(rawPhone)) throw new HttpError(400, 'Телефон: только цифры и + в начале');
+  const digits = rawPhone.replace(/\D/g, '');
+  const local = digits.length === 9 && digits.startsWith('0') ? `373${digits.slice(1)}` // 0777 12345
+    : digits.length === 12 && digits.startsWith('3730') ? `373${digits.slice(4)}`      // +373 0777 12345
+    : digits;
+  const phone = `+${local}`;
+  if (!/^\+373\d{8}$/.test(phone)) throw new HttpError(400, 'Укажите телефон ПМР: +373 777 12345 или 0777 12345');
 
-  const comment = typeof body.comment === 'string' ? body.comment.trim() : '';
-  if (comment.length > 500) throw new HttpError(400, 'Комментарий — не длиннее 500 символов');
+  const comment = checkText(typeof body.comment === 'string' ? body.comment : '', 'Комментарий', TEXT_RE, 500);
 
   // все блюда существуют, не скрыты и в наличии
   const ok = (await sql`select m.id from menu_items m join categories c on c.id = m.category_id

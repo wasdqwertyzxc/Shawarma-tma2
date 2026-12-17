@@ -4,6 +4,7 @@ import { Photo } from '../../components/Photo';
 import { ErrorBox, Loading } from '../../components/Status';
 import { useBackButton } from '../../components/useBackButton';
 import { showAlert } from '../../telegram';
+import { onlyName, onlyText } from '../../input';
 import { useApi } from '../../useApi';
 
 export default function AdminMenuPage() {
@@ -89,7 +90,7 @@ function CategoryRow({ category, onSave }: { category: Category; onSave: (body: 
   const changed = name !== category.name || sort !== String(category.sort);
   return (
     <div className={`card category-row ${category.isHidden ? 'card-off' : ''}`}>
-      <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Название категории" />
+      <input value={name} maxLength={100} onChange={(e) => setName(onlyName(e.target.value))} aria-label="Название категории" />
       <input className="input-sort" type="number" inputMode="numeric" value={sort}
              onChange={(e) => setSort(e.target.value)} aria-label="Порядок" />
       <div className="actions">
@@ -106,7 +107,7 @@ function NewCategory({ onSave }: { onSave: (body: unknown) => Promise<boolean> }
   const [name, setName] = useState('');
   return (
     <div className="card category-row">
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Новая категория" />
+      <input value={name} maxLength={100} onChange={(e) => setName(onlyName(e.target.value))} placeholder="Новая категория" />
       <button className="btn" disabled={name.trim() === ''}
               onClick={async () => (await onSave({ name })) && setName('')}>
         Создать
@@ -137,15 +138,15 @@ function ItemForm({ item, categories, onSave, onCancel }: {
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </label>
-      <label className="field">Название<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label className="field">Название<input value={name} maxLength={100} onChange={(e) => setName(onlyName(e.target.value))} /></label>
       <label className="field">Описание
-        <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        <textarea rows={2} value={description} maxLength={500} onChange={(e) => setDescription(onlyText(e.target.value))} />
       </label>
-      <label className="field">Цена, ₽
-        <input type="number" inputMode="numeric" min={0} step={1} value={price} onChange={(e) => setPrice(e.target.value)} />
+      <label className="field">Цена, руб. ПМР
+        <input type="number" inputMode="numeric" min={0} max={100000} step={1} value={price} onChange={(e) => setPrice(e.target.value)} />
       </label>
       <label className="field">Фото (ссылка https://…)
-        <input type="url" value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} placeholder="https://" />
+        <input type="url" maxLength={1000} value={photoUrl} onChange={(e) => setPhotoUrl(e.target.value)} placeholder="https://" />
       </label>
       <label className="field">Порядок
         <input type="number" inputMode="numeric" value={sort} onChange={(e) => setSort(e.target.value)} />

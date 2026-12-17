@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { api, errorText, rub, type Order } from '../api';
+import { api, errorText, formatPhone, orderTime, rub, type Order } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { StatusBadge } from '../components/StatusBadge';
 import { useBackButton } from '../components/useBackButton';
@@ -50,10 +50,10 @@ export default function OrderPage() {
       </ul>
       <p className="row"><span>Итого</span><b>{rub(order.total)}</b></p>
       <p>{order.deliveryType === 'delivery' ? `Доставка: ${order.address}` : 'Самовывоз'}</p>
-      <p>Телефон: {order.phone}</p>
+      <p>Телефон: {formatPhone(order.phone)}</p>
       {order.comment && <p>Комментарий: {order.comment}</p>}
       <p className="hint">
-        Создан {new Date(order.createdAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}
+        Создан {orderTime(order.createdAt)}
       </p>
       {order.status === 'new' && (
         <button className="btn btn-danger" onClick={cancel} disabled={cancelling}>

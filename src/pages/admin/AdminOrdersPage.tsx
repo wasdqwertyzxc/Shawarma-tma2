@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { api, errorText, rub, statusLabel, type Order, type Status } from '../../api';
+import { api, errorText, formatPhone, orderTime, rub, statusLabel, type Order, type Status } from '../../api';
 import { ErrorBox, Loading } from '../../components/Status';
 import { StatusBadge } from '../../components/StatusBadge';
 import { showAlert, tg } from '../../telegram';
@@ -69,7 +69,7 @@ export default function AdminOrdersPage() {
         return (
           <article key={o.id} className="card order-card">
             <div className="row">
-              <b>№{o.id} · {new Date(o.createdAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</b>
+              <b>№{o.id} · {orderTime(o.createdAt)}</b>
               <StatusBadge order={o} />
             </div>
             <ul className="list">
@@ -78,7 +78,7 @@ export default function AdminOrdersPage() {
               ))}
             </ul>
             <p className="row"><span>Итого</span><b>{rub(o.total)}</b></p>
-            <p>{o.customerName}, <a href={`tel:${o.phone}`}>{o.phone}</a></p>
+            <p>{o.customerName}, <a href={`tel:${o.phone}`}>{formatPhone(o.phone)}</a></p>
             <p>{o.deliveryType === 'delivery' ? `Доставка: ${o.address}` : 'Самовывоз'}</p>
             {o.comment && <p>Комментарий: {o.comment}</p>}
             {o.notifyError && <p className="error-text">Бот не доставил уведомление: {o.notifyError}</p>}

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { api, errorText, rub, type Menu, type Order } from '../api';
+import { api, errorText, normalizePhone, rub, type Menu, type Order } from '../api';
 import { useCart } from '../cart';
 import { MainButton } from '../components/MainButton';
 import { QtyControl } from '../components/QtyControl';
 import { ErrorBox, Loading } from '../components/Status';
 import { useBackButton } from '../components/useBackButton';
 import { canRequestContact, ensureWriteAccess, showAlert, tg } from '../telegram';
+import { onlyName, onlyPhone, onlyText } from '../input';
 import { useApi } from '../useApi';
 import { cartTotal } from './MenuPage';
 
@@ -55,14 +56,14 @@ export default function CartPage() {
   function askPhone() {
     tg.requestContact((shared, res) => {
       if (shared && res?.status === 'sent') {
-        setPhone(res.responseUnsafe.contact.phone_number);
+        setPhone(onlyPhone(`+${res.responseUnsafe.contact.phone_number.replace(/^\+/, '')}`));
       }
     });
   }
 
   function validate(): string | null {
     if (deliveryType === 'delivery' && address.trim().length < 5) return 'Укажите адрес доставки (не короче 5 символов)';
-    if (!/^\+?\d{10,15}$/.test(phone.replace(/[^\d+]/g, ''))) return 'Укажите телефон: от 10 до 15 цифр';
+    if (!normalizePhone(phone)) return 'Укажите телефон ПМР: +373 777 12345 или 0777 12345';
     if (comment.length > 500) return 'Комментарий — не длиннее 500 символов';
     return null;
   }
@@ -137,23 +138,23 @@ export default function CartPage() {
       {deliveryType === 'delivery' && (
         <label className="field">
           Адрес
-          <input value={address} onChange={(e) => setAddress(e.target.value)} onFocus={scrollIntoView}
-                 placeholder="Улица, дом, квартира" autoComplete="street-address" />
+          <input value={address} maxLength={200} onChange={(e) => setAddress(onlyName(e.target.value))} onFocus={scrollIntoView}
+                 placeholder="г. Тирасполь, ул. 25 Октября, 101, кв. 5" autoComplete="street-address" />
         </label>
       )}
 
       <label className="field">
         Телефон
         <span className="field-row">
-          <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
-                 onFocus={scrollIntoView} placeholder="+7 900 000-00-00" autoComplete="tel" />
+          <input type="tel" inputMode="tel" value={phone} maxLength={20} onChange={(e) => setPhone(onlyPhone(e.target.value))}
+                 onFocus={scrollIntoView} placeholder="+373 777 12345" autoComplete="tel" />
           {canRequestContact && <button className="btn" type="button" onClick={askPhone}>Из Telegram</button>}
         </span>
       </label>
 
       <label className="field">
         Комментарий
-        <textarea value={comment} onChange={(e) => setComment(e.target.value)} onFocus={scrollIntoView}
+        <textarea value={comment} onChange={(e) => setComment(onlyText(e.target.value))} onFocus={scrollIntoView}
                   maxLength={500} rows={3} placeholder="Например: без лука" />
       </label>
 

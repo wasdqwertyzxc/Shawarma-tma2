@@ -87,4 +87,21 @@ export function statusLabel(status: Status, deliveryType: Order['deliveryType'])
   }[status];
 }
 
-export const rub = (n: number) => `${n.toLocaleString('ru-RU')} ₽`;
+/** Цены — целые приднестровские рубли. */
+export const rub = (n: number) => `${n.toLocaleString('ru-RU')} руб.`;
+
+/** Время заказа — по часовому поясу ПМР. */
+export const orderTime = (iso: string) =>
+  new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Chisinau' });
+
+/** +37377712345 → «+373 777 12345» для показа. */
+export const formatPhone = (p: string) => (/^\+373\d{8}$/.test(p) ? `+373 ${p.slice(4, 7)} ${p.slice(7)}` : p);
+
+/** Телефон ПМР: +373 и 8 цифр; местный формат 0777 12345 приводим к +37377712345. */
+export function normalizePhone(raw: string): string | null {
+  const d = raw.replace(/\D/g, '');
+  const full = d.length === 9 && d.startsWith('0') ? `373${d.slice(1)}`
+    : d.length === 12 && d.startsWith('3730') ? `373${d.slice(4)}`
+    : d;
+  return /^373\d{8}$/.test(full) ? `+${full}` : null;
+}

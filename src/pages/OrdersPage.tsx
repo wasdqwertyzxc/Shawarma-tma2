@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { rub, type Order } from '../api';
+import { orderTime, rub, type Order } from '../api';
 import { ErrorBox, Loading } from '../components/Status';
 import { StatusBadge } from '../components/StatusBadge';
 import { useApi } from '../useApi';
@@ -23,7 +23,7 @@ export default function OrdersPage() {
             <Link to={`/orders/${o.id}`} className="row card-link">
               <span>
                 <b>№{o.id}</b>{' '}
-                <span className="hint">{new Date(o.createdAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                <span className="hint">{orderTime(o.createdAt)}</span>
                 <br />
                 {rub(o.total)}
               </span>
