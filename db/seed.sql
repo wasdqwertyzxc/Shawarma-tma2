@@ -12,7 +12,7 @@ insert into menu_items (category_id, name, description, photo_url, price, is_ava
   (1, 'Большая', 'Двойная порция курицы, овощи, два соуса',
      'https://images.unsplash.com/photo-1662116765994-1e4200c43589?w=800&h=600&fit=crop&q=80', 60, true, 2),
   (1, 'С говядиной', 'Говядина, маринованный лук, томаты, острый соус',
-     'https://images.unsplash.com/photo-1719282431565-3b30bb7d2658?w=800&h=600&fit=crop&q=80', 55, false, 3),
+     'https://images.unsplash.com/photo-1719282431565-3b30bb7d2658?w=800&h=600&fit=crop&q=80', 55, true, 3),
   (2, 'Картофель фри', 'Порция 150 г',
      'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=800&h=600&fit=crop&q=80', 25, true, 1),
   (3, 'Айран', '0,5 л',
