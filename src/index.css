@@ -67,7 +67,7 @@ p { margin: 6px 0; }
   border-radius: 8px;
   background: var(--bg);
 }
-.photo-stub { display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.photo-stub { display: flex; align-items: center; justify-content: center; color: var(--hint); font-size: 14px; }
 
 /* кнопки */
 .btn {
