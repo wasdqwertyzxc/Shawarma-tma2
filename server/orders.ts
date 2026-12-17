@@ -37,9 +37,9 @@ export type OrderRow = {
   items?: unknown[];
 };
 
-const columns = sql`id, tg_user_id as "userId", customer_name as "customerName", phone,
+const columns = sql.unsafe(`id, tg_user_id as "userId", customer_name as "customerName", phone,
   delivery_type as "deliveryType", address, comment, status, total,
-  notify_error as "notifyError", created_at as "createdAt", updated_at as "updatedAt"`;
+  notify_error as "notifyError", created_at as "createdAt", updated_at as "updatedAt"`); // постоянная строка, без данных пользователя
 
 /** Подтягивает позиции сразу для всех заказов одним запросом. */
 async function withItems(orders: OrderRow[]): Promise<OrderRow[]> {

@@ -87,6 +87,18 @@ export function statusLabel(status: Status, deliveryType: Order['deliveryType'])
   }[status];
 }
 
+/** Сумма и количество в корзине по свежему меню (в корзине только id и количество). */
+export function cartTotal(menu: Menu, cart: Record<number, number>) {
+  let sum = 0;
+  let count = 0;
+  for (const item of menu.items) {
+    const qty = cart[item.id] ?? 0;
+    sum += item.price * qty;
+    count += qty;
+  }
+  return { sum, count };
+}
+
 /** Цены — целые приднестровские рубли. */
 export const rub = (n: number) => `${n.toLocaleString('ru-RU')} руб.`;
 

@@ -1,23 +1,12 @@
 import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { rub, type Menu } from '../api';
+import { cartTotal, rub, type Menu } from '../api';
 import { useCart } from '../cart';
 import { MainButton } from '../components/MainButton';
 import { Photo } from '../components/Photo';
 import { QtyControl } from '../components/QtyControl';
 import { ErrorBox, Loading } from '../components/Status';
 import { useApi } from '../useApi';
-
-export function cartTotal(menu: Menu, cart: Record<number, number>) {
-  let sum = 0;
-  let count = 0;
-  for (const item of menu.items) {
-    const qty = cart[item.id] ?? 0;
-    sum += item.price * qty;
-    count += qty;
-  }
-  return { sum, count };
-}
 
 export default function MenuPage() {
   const { data: menu, error, loading, reload } = useApi<Menu>('/api/menu');

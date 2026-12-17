@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from 'react-router';
-import { rub, type Menu } from '../api';
+import { cartTotal, rub, type Menu } from '../api';
 import { useCart } from '../cart';
 import { MainButton } from '../components/MainButton';
 import { Photo } from '../components/Photo';
@@ -7,7 +7,6 @@ import { QtyControl } from '../components/QtyControl';
 import { ErrorBox, Loading } from '../components/Status';
 import { useBackButton } from '../components/useBackButton';
 import { useApi } from '../useApi';
-import { cartTotal } from './MenuPage';
 
 export default function ItemPage() {
   const backLink = useBackButton('/');

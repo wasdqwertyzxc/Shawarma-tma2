@@ -33,7 +33,7 @@ export default function AdminMenuPage() {
 
       <h2>Категории</h2>
       {menu.categories.map((c) => (
-        <CategoryRow key={c.id} category={c} onSave={(body) => save(`/api/admin/categories/${c.id}`, 'PATCH', body)} />
+        <CategoryRow key={`${c.id}:${c.name}:${c.sort}`} category={c} onSave={(body) => save(`/api/admin/categories/${c.id}`, 'PATCH', body)} />
       ))}
       <NewCategory onSave={(body) => save('/api/admin/categories', 'POST', body)} />
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { api, errorText, normalizePhone, rub, type Menu, type Order } from '../api';
+import { api, cartTotal, errorText, normalizePhone, rub, type Menu, type Order } from '../api';
 import { useCart } from '../cart';
 import { MainButton } from '../components/MainButton';
 import { QtyControl } from '../components/QtyControl';
@@ -9,7 +9,6 @@ import { useBackButton } from '../components/useBackButton';
 import { canRequestContact, ensureWriteAccess, showAlert, tg } from '../telegram';
 import { onlyName, onlyPhone, onlyText } from '../input';
 import { useApi } from '../useApi';
-import { cartTotal } from './MenuPage';
 
 // поле, на котором фокус, — в видимую область (клавиатура на телефоне)
 const scrollIntoView = (e: FocusEvent<HTMLElement>) => {

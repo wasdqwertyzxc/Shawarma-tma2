@@ -54,10 +54,8 @@ export function useApi<T>(path: string, intervalMs?: number) {
     };
   }, [path, intervalMs, attempt]);
 
-  const reload = useCallback(() => {
-    loadedPath.current = null;
-    setAttempt((a) => a + 1);
-  }, []);
+  // данные уже есть — обновляем в фоне без «Загрузка…»; после ошибки первой загрузки — загружаем заново
+  const reload = useCallback(() => setAttempt((a) => a + 1), []);
 
   return { data, error, loading, reload };
 }
